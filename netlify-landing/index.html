@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de EIA - Estudios de Impacto Ambiental</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f4fbf7 0%, #eef7fb 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .card {
+            max-width: 480px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px rgba(20, 94, 74, 0.12);
+            border: 1px solid #d7ebe2;
+            text-align: center;
+        }
+        h1 { color: #135c43; font-size: 1.75rem; margin-bottom: 0.5rem; }
+        p { color: #2f5f73; line-height: 1.6; margin-bottom: 1.5rem; }
+        .btn {
+            display: inline-block;
+            background: #2E7D32;
+            color: #fff !important;
+            padding: 0.9rem 1.8rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(46, 125, 50, 0.35);
+        }
+        .icon { font-size: 3rem; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon">🌿</div>
+        <h1>Generador de EIA</h1>
+        <p>Herramienta profesional para la generación de Estudios de Impacto Ambiental.</p>
+        <p><strong>La aplicación requiere un servidor Python (Streamlit)</strong> y no puede ejecutarse en Netlify.</p>
+        <p>Despliega en <a href="https://share.streamlit.io" target="_blank" rel="noopener">Streamlit Community Cloud</a>, Railway o Render siguiendo las instrucciones en <code>DEPLOY.md</code>.</p>
+        <a href="#" class="btn" id="app-link">Ir a la aplicación</a>
+    </div>
+    <script>
+        // Sustituye # por tu URL de Streamlit Cloud cuando la tengas
+        document.getElementById('app-link').href = '#'; // Ej: 'https://tu-app.streamlit.app'
+    </script>
+</body>
+</html>

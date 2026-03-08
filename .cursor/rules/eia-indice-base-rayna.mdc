@@ -1,0 +1,30 @@
+---
+description: EIA base index policy - Rayna index for all projects, fidelity to documents
+alwaysApply: true
+---
+
+# EIA - Índice base Talleres Rayna para todos los proyectos
+
+## Objetivo
+Establecer el índice de Talleres Rayna como estructura base para TODOS los proyectos EIA, adaptándolo a cada proyecto según sus documentos sin inventar datos.
+
+## Política obligatoria
+- **Índice base:** El índice definido en `indice_rayna.py` (ÍNDICE DE TALLERES RAYNA.md) es la estructura de referencia para RECIMETAL, TALLERES_RAYNA y cualquier proyecto futuro.
+- **Adaptación flexible:** No forzar a tope; adaptar en función de memorias técnicas y de explotación de cada proyecto.
+- **Fidelidad documental:** Basarse exclusivamente en los archivos importados (memorias, documentos administrativos). NUNCA inventar datos.
+- **Cumplimiento normativo:** El índice cumple con Ley 21/2013, Anexo VI y requisitos administrativos.
+
+## Comprobación previa (antes de generar o modificar)
+1. Verificar que el generador use `indice_rayna` (ORDEN_EXPORTACION_RAYNA, CAPITULOS_A_INDICE_RAYNA).
+2. Asegurar que los prompts incluyan REGLA_INDICE_BASE_RAYNA (fidelidad a documentos, no inventar).
+3. Si un subpunto no aplica al proyecto, omitirlo con criterio; no rellenar con contenido inventado.
+
+## Proyectos afectados
+- RECIMETAL_NAVE_222: adaptar al índice Rayna (regenerar capítulos para aplicar estructura).
+- TALLERES_RAYNA: ya alineado.
+- Cualquier proyecto nuevo: usar índice Rayna por defecto.
+
+## Prioridad de fuentes (coherente con eia-fidelidad-nomenclatura)
+- Prioridad 1: Memoria Técnica y Memoria de Explotación del promotor.
+- Prioridad 2: Documentación administrativa y anexos del expediente.
+- Prioridad 3: Texto generado previamente (nunca puede contradecir Prioridad 1 o 2).

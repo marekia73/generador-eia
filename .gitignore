@@ -1,0 +1,30 @@
+# Archivos de configuración con API Keys (no compartir)
+config.json
+
+# Archivos del proyecto (memorias, documentos subidos)
+archivos_proyecto/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Streamlit
+.streamlit/
+
+# Archivos temporales
+*.tmp
+*.log
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,25 @@
+---
+description: Control estricto de codigos LER en extraccion y redaccion EIA
+alwaysApply: true
+---
+
+# EIA - Regla de control de LER
+
+## Objetivo
+Garantizar que los codigos LER se presenten sin duplicados, con formato correcto y coherentes con el alcance real del proyecto.
+
+## Reglas obligatorias
+- Extraer codigos LER solo desde fuentes documentales del expediente (memoria tecnica, anexos, autorizaciones).
+- No inventar codigos LER ni completar listas por inferencia.
+- Normalizar formato a `NN NN NN` con `*` cuando proceda (ejemplo: `15 01 10*`).
+- Eliminar duplicados manteniendo el primer orden de aparicion documentado.
+- Separar la lista final por comas y un espacio.
+- Si un codigo no es verificable documentalmente, marcarlo como `pendiente de acreditacion documental` y no mezclarlo como valido.
+
+## Comprobacion previa obligatoria
+1. Validar que cada codigo tiene 6 digitos en grupos `2-2-2` (con `*` opcional al final).
+2. Revisar duplicados exactos antes de mostrar tabla o exportar Word.
+3. Verificar coherencia con la actividad real: si el proyecto es nave satelite/RNP, no atribuir LER de procesos peligrosos no ejecutados en la instalacion evaluada.
+
+## Salida recomendada
+- Campo textual: `16 01 03, 16 01 06, 16 01 17, 16 01 18, 16 01 19, 16 01 20, 16 08 01, 15 01 10*, 15 02 02*, 08 03 17*`

@@ -1,0 +1,162 @@
+---
+description: Checklist anti-sorpresas para Documento Ambiental EIA antes de registro (gates obligatorios)
+alwaysApply: true
+---
+
+# EIA - Checklist pre-registro (gates obligatorios)
+
+## Objetivo
+Evitar subsanaciones por incoherencia entre Proyecto, Catastro y Documento Ambiental. Ningún informe debe presentarse a registro sin cumplir estos gates.
+
+---
+
+## 1. LER (bloqueante) — Whitelist obligatoria
+- **clasificacion_ler** debe ser una **whitelist** obtenida solo de: tabla/listado LER del PROYECTO (plano/listado) y/o autorización que se solicita. No puede ser "lo que el extractor creyó ver" si introduce códigos inexistentes o raros (p. ej. 20 25 48, 19 97 87).
+- **Fuente única:** Usar EXCLUSIVAMENTE esa lista del Proyecto/Autorización en todo el documento.
+- **No** describir 16 08 07 como "cobre/bronce/latón" salvo que el proyecto lo indique expresamente.
+- En el texto del informe, la lista de LER citada debe ser idéntica en: Descripción, Marco legal, Inventario, PVA, Conclusiones y Anexos.
+- **Validación formal:** Patrón válido `^\d{2}\s\d{2}\s\d{2}\*?$`. Códigos que no estén en la whitelist del proyecto no deben imprimirse; bloquear exportación hasta corregir (Gate A).
+
+## 2. Residuos peligrosos propios (bloqueante) — Gate B
+- Si el Proyecto identifica RP generados por la actividad (p. ej. 20 01 35*, 15 02 02* por mantenimiento):
+  - Incluir en el Documento Ambiental un epígrafe explícito: **"Residuos generados por la propia actividad (incluye RP)"**.
+  - Consignar códigos LER, cantidades anuales si constan, almacenamiento, entrega a gestor autorizado y documentación (DI, albaranes).
+  - En PVA debe aparecer control documental de RP. Si `residuos_peligrosos_propios_ler` no está vacío, el informe debe cumplir esto o se bloquea exportación.
+- Diferenciar siempre: residuos **admitidos** en la instalación vs residuos **generados** por la actividad.
+
+## 3. Superficie (bloqueante) — Gate C
+- **Parcela:** Usar superficie de **Catastro** (superficie gráfica), no valores inventados (p. ej. no 2.500 m² si Catastro dice 591 m²). Si el texto muestra otra cifra que la de Catastro/Proyecto → bloqueo exportación.
+- **Construida:** Usar superficie construida de Catastro (p. ej. 590 m²).
+- **Útil:** Si el Proyecto aporta superficie útil (p. ej. 535,18 m²), reflejarla y citar fuente.
+- Si hay varias parcelas o referencias: indicar N/D + "cómo obtenerlo" y justificar documentalmente; no inventar.
+
+## 4. Potencia y maquinaria (bloqueante)
+- **No** consignar en el informe rangos genéricos (p. ej. "Potencia típica motor: 20–250 kW") como si fueran datos del proyecto.
+- Usar **potencia del Proyecto eléctrico** (instalada y de cálculo) si está disponible (p. ej. 14.024 W, 20.000 W).
+- Para el molino/equipo principal: **potencia real en kW** (ficha/placa) o "N/D (Confianza Media) + ficha/placa".
+- El texto del informe debe ser coherente con la potencia total del proyecto; si no, el técnico puede considerar la planta "mayor" y solicitar subsanación.
+
+## 5. Cartografía en el informe (bloqueante)
+- **Red Natura 2000 / ENP / ZEPA (Gate D):**
+  - **Prohibido** el valor "Indeterminada" en matrices o anejos.
+  - Usar **Sí** o **No** + **distancia (m)** + **captura fechada** (visor oficial).
+  - Si falta dato: N/D (Confianza X) + "cómo obtenerlo" y marcar como N/D crítico; en modo estricto puede bloquear exportación.
+- **SNCZI (inundabilidad):**
+  - Si la matriz indica **Sí** (zona afectada), el informe debe: (1) **explicar qué significa ese "Sí"** (capa consultada y lectura), (2) incluir **medidas/pluviales** (drenaje, contención, PVA).
+  - Si no se tiene detalle (periodo de retorno, tipo de zona): "N/D (Confianza Media) + cómo obtenerlo: visor SNCZI + captura de la capa concreta + ficha/leyenda."
+  - **No** puede aparecer "SNCZI Sí" y luego "sin riesgos" sin desarrollo.
+
+## 6. Consumos y potencias (importante)
+- En el capítulo de consumos/potencias **solo** incluir equipos industriales del proyecto (compresor, prensa, cizalla, molino, etc.).
+- **Eliminar** bloques que correspondan a fichas de herramientas manuales (p. ej. radial Makita 720 W, 11.000 rpm) del cuadro de consumos del proyecto.
+
+## 7. Representante legal y antecedentes (importante)
+- Completar representante legal con **nombre y cargo**; si no consta: "N/D (indicar nombre y cargo del representante legal)".
+- Si el Proyecto cita antecedentes (p. ej. Resolución 600/2016, cambio de titularidad), reflejarlos en el informe y documentar mínimamente.
+
+## 8. Órgano sustantivo/ambiental
+- Si se afirma que el órgano competente es la Consejería (u otro), citar **norma autonómica o competencial** que lo determina.
+- Si no se aporta resolución o portal oficial: "N/D (Confianza Media) + cómo obtenerlo".
+
+---
+
+## Origen de datos (cualquier proyecto)
+- Leer siempre de `estado_proyecto.json` del proyecto en curso.
+- **Superficie:** `superficie_parcela_m2` (Catastro); si existen, `superficie_construida_m2` y `superficie_util_m2` (Proyecto).
+- **LER:** `clasificacion_ler` = **solo admitidos/tratados** (whitelist). `residuos_peligrosos_propios_ler` = **lista separada con asterisco** (p. ej. `["20 01 35*", "15 02 02*"]`). La whitelist del Gate A es la **unión de ambas** (solo para no bloquear); en el texto no mezclar narrativamente: LER admitidos (sin *) en un bloque, RP propios (con *) en epígrafe aparte. **Mini-regla:** si un código RP propio (20 01 35*, 15 02 02*) aparece en frases tipo "LER admitidos…", "clasificación de residuos admitidos", "RNP" → alerta (debe figurar solo en "Residuos generados por la propia actividad").
+- **Potencia:** `potencia_instalada_total_w`, `potencia_calculo_w`, `potencia_recomendada_contratar_w`; en consumos solo equipos industriales.
+- **Capacidades (campos canónicos):** usar campos con unidad explícita (p. ej. "20 t/d"). **Prohibido inferir unidad** por "primer campo existente": solo corregir cuando el párrafo tenga etiqueta explícita o contexto claro ("tratamiento", "trituración", "almacenamiento", "pre-operación", "post-operación"). Si no hay contexto → N/D + cómo obtenerlo y mantener alerta.
+- **Cartografía:** `cartografia_informe`: `red_natura_2000_distancia_m`, `enp_distancia_m`, `zepa_distancia_m`, `snczi_afecta`, `rn2000_fecha_consulta`, `snczi_fecha_consulta`; nunca "Indeterminada". **Tres escenarios SNCZI:** (1) `snczi_afecta = No` → no exige nada más. (2) `snczi_afecta = Sí` → exige `snczi_interpretacion` o `snczi_capa` o `snczi_medidas`. (3) `snczi_afecta = N/D` → bloquea REGISTRO. **Formulario UI** "Cartografía y SNCZI": dropdown Sí/No/N/D, capa/fuente, interpretación, medidas; botón **"Insertar plantilla de interpretación + medidas (editable)"** (texto base defendible); campos **Fecha consulta RN2000** y **Fecha consulta SNCZI** (AAAA-MM-DD) para trazabilidad.
+- Si un campo no existe: no inventar; usar N/D + "cómo obtenerlo" cuando proceda.
+
+## Gates de validación (resumen)
+- **Gate A — LER:** Solo códigos en whitelist del proyecto; patrón válido; bloqueo de exportación si hay LER fuera de whitelist.
+- **Gate B — RP propios:** Si `residuos_peligrosos_propios_ler` no está vacío → informe debe incluir epígrafe "RP propios" + gestión; PVA debe incluir control documental de RP.
+- **Gate C — Superficies:** Si Catastro/Proyecto tienen valores (p. ej. 591/590/535,18), el texto no puede mostrar otra cifra (p. ej. 2.500) → bloqueo.
+- **Gate D — Cartografía:** No "Indeterminada"; Sí/No + distancia + captura; si falta → N/D crítico o bloqueo. Si **SNCZI = Sí**, exige en estado `snczi_interpretacion` o `snczi_capa` o `snczi_medidas` (evitar "Sí" sin interpretación). **Gate plantilla:** no registrar con plantilla sin completar: en `snczi_interpretacion`/`snczi_capa` no puede quedar `[`, `N/D tipo capa/periodo` ni `(especificar)`. **Gate fechas:** `rn2000_fecha_consulta` y `snczi_fecha_consulta` formato **YYYY-MM-DD**; si hay distancia RN2000/ENP/ZEPA → exigir `rn2000_fecha_consulta`; si SNCZI = Sí o No → exigir `snczi_fecha_consulta`. **Gate distancia numérica:** si `red_natura_2000_distancia_m` / `enp_distancia_m` / `zepa_distancia_m` tienen valor (no N/D), deben ser número ≥ 0 (en m o km). En Word se imprime siempre en **metros** con " m": si el valor trae "km" se convierte ×1000 a m; si trae "m" o solo número se asume m (evita bug "1.2 km" → "1.2 m"). **Premium:** campo `rn2000_visor` (visor + capa RN2000) para imprimir en 10.1.3; si SNCZI = N/D, campo opcional `snczi_nd_motivo` (cómo obtenerlo) para borrador más limpio.
+
+## Comprobación antes de marcar informe como "registrable"
+1. LER = whitelist del Proyecto; si hay RP propios, epígrafe dedicado.
+2. Superficie = valores de Catastro/Proyecto del estado (no inventar; si faltan, N/D documentado).
+3. Potencia = datos reales o N/D + ficha; sin rangos genéricos como dato del proyecto.
+4. Cartografía: RN2000/ENP/ZEPA = Sí/No + distancia + captura; SNCZI Sí = explicación (capa/lectura) + medidas.
+5. Sin fichas de herramientas manuales en consumos.
+6. Representante y antecedentes completados o N/D documentado.
+
+## Gates E, F, G (anti-registro accidental)
+- **Gate E — Potencia/molino:** No usar "20–250 kW" como dato real (solo "rango genérico no aplicable"). Si potencia instalada total está declarada (p. ej. 14.024 W), el molino no puede declarar kW mayor. → Alerta/bloqueo.
+- **Gate F — Encaje legal:** Si la capacidad declarada es 20 t/d, el informe no debe mencionar "75 t/d" ni "Anexo II grupo 9.k >75 t/d". → Alerta.
+- **Gate G — Frase prohibida:** En procedimiento simplificado no debe aparecer "autorización ambiental previa"; usar "Informe de Impacto Ambiental". → Alerta.
+
+## Gates H, I, J (blindaje adicional)
+- **Gate H — "Pendiente" en cartografía:** Solo se alerta si "pendiente de acreditación" / "a acreditar" aparece **en el mismo contexto** que RN2000/ENP/ZEPA/SNCZI (evita falsos por "pendiente de firma" o "pendiente de presupuesto"). Si cartografia_informe no trae distancia → alerta para registro.
+- **Gate I — Superficies coherentes:** Solo se valida en **contexto parcela/construida/útil** (palabras clave cercanas). No se bloquean superficies internas legítimas (zona de acopio, proceso, oficina/aseos, pavimentada exterior). Si en ese contexto aparece un m² distinto a los del proyecto (Catastro/Proyecto) → alerta. Opcional: lista secundaria superficies_interiores_m2 si el proyecto trae cuadro de zonas.
+- **Gate J — RP propios con asterisco:** Los códigos 20 01 35* y 15 02 02* deben aparecer en el texto **con** asterisco, no como 20 01 35 o 15 02 02 a secas.
+
+## Gates K, L (nivel pro — consistencia y coherencia)
+- **Gate K — Unidades (quirúrgico):** Si aparece "capacidad" + número **sin unidad** → alerta. Unidades admitidas: t, t/d, tm, m³, kg/h, t/h, t/año, Tm/año, kg, kW. **Excepciones:** no alertar por "capacidad eléctrica" (kW) ni "capacidad de carga" (kg). **Capacidad + m²:** si alguien escribe "capacidad 200 m²" → alerta como **unidad incorrecta** (m² no es unidad de capacidad).
+- **Gate L — Coherencia N/D vs estado:** Sinónimos: N/D, no consta, pendiente de acreditación, a acreditar, no disponible. Claves comprobadas: `superficie_parcela_m2`, `cartografia_informe` (RN2000, **ENP**, **ZEPA/ZEC/LIC**, **SNCZI**, **receptor más cercano**), `clasificacion_ler`. Si el estado tiene valor para una clave crítica y el informe pone N/D en ese contexto → alerta.
+
+## Aplicar correcciones automáticas (botón "Aplicar correcciones de alertas al informe")
+Clasificación en 3 niveles (recomendación experto: sin inventar datos).
+- **Nivel 1 — Auto sin riesgo:** Frases prohibidas (Gate G), Indeterminada → N/D + cómo obtenerlo (Gate D), 2.500 m² → valor Catastro (Gate C), asteriscos RP propios (Gate J), 20–250 kW → "rango genérico no aplicable" o potencia del estado (Gate E), pendiente/a acreditar en cartografía → N/D + cómo obtenerlo (Gate H), epígrafe RP propios (Gate B). **LER fuera de whitelist:** no borrado en bruto; se sustituye el párrafo por "LER admitidos según whitelist del proyecto/autorización: [lista canónica]."
+- **Nivel 2 — Auto solo si hay dato canónico:** Capacidad sin unidad: solo se rellena unidad si existe campo canónico (`capacidad_tratamiento_t_d`, `capacidad_almacenamiento_t`, `capacidad_anual_t_a` o `capacidad_maxima_almacenamiento` con unidad); si no → N/D + cómo obtenerlo. Capacidad + m²: nunca convertir m² a t/d; solo valor canónico o N/D + cómo obtenerlo. Sustituir N/D por valor del estado **solo con etiqueta explícita** (Superficie parcela, Distancia RN2000, LER admitidos).
+- **Nivel 3 — Nunca auto:** Convertir m² a t/d, inventar unidades, borrar LER sin reescritura.
+- **Trazabilidad:** Cada aplicación guarda un **patch log** en estado (`ultima_aplicacion_correcciones_qa`: fecha, reglas aplicadas, detalle por capítulo, version_app) y se muestra en UI "Última aplicación de correcciones".
+
+## Procedimiento "sin fallos" (para sacar REGISTRO)
+
+Flujo operativo recomendado (usuario no experto):
+1. Subir **Proyecto + Memoria + Catastro**.
+2. Clic **Rellenar datos maestros desde documentos (auto)**.
+3. Revisar datos detectados (fuente + extracto por campo) y **Aceptar y guardar**.
+4. Generar todos los capítulos.
+5. Aplicar correcciones automáticas de alertas.
+6. Ver alertas → si **0 alertas** → **Exportar para REGISTRO**.
+
+### Botón "Rellenar datos maestros desde documentos (auto)"
+- **Fuente por dato:** En el expander "Datos detectados" se muestra para cada valor **documento** (Memoria/Proyecto/Catastro) y **extracto** de 1–2 líneas donde aparece (audit-proof).
+- **LER admitidos:** La extracción prioriza **anclajes** ("TIPOS DE RESIDUOS Y CODIFICACIÓN", "CÓDIGOS LER", "plano/listado"); luego se filtra por formato LER válido (capítulos 01–20). Si hay **más de 25** LER o bloque sin anclaje claro → **Confianza Baja**: se pide confirmación explícita antes de aceptar.
+- **Dos cajas en UI:** "LER admitidos (RNP)" y "RP propios (con *)" se muestran por separado para no mezclar admitidos con generados.
+- **Capacidades:** Si hay **varias** coincidencias de capacidad (t/d, TM/día), se muestran como "posibles valores" y el usuario **elige una**; solo se rellena automático si hay **una sola** coincidencia.
+
+### Paso 1 — Rellenar datos maestros (1 vez por proyecto)
+En **Datos del proyecto** / estado del proyecto, rellenar **campos canónicos** con valores del Proyecto/Catastro:
+- **Superficies:** `superficie_parcela_m2`, `superficie_construida_m2`, `superficie_util_m2`.
+- **Potencia:** `potencia_instalada_total_w`, `potencia_calculo_w`, `potencia_recomendada_contratar_w`.
+- **LER admitidos:** `clasificacion_ler` = lista literal del proyecto (sin RP). **RP propios** en `residuos_peligrosos_propios_ler` = `["20 01 35*", "15 02 02*"]` (con asterisco; normalizador acepta "200135*-61" → 20 01 35*).
+- **Capacidades:** `capacidad_clasificacion_t_d`, `capacidad_trituracion_cobre_t_d`, `capacidad_corte_t_d`, `capacidad_total_t`, `almacenamiento_pre_t`, `almacenamiento_post_t`. Vaciar `capacidad_maxima_almacenamiento` si es legacy sin unidad (p. ej. 500).
+
+### Paso 2 — Cartografía: distancias + SNCZI (UI en "Cartografía y SNCZI")
+Usar el expander **Cartografía y SNCZI** en Exportar: (1) **SNCZI afecta** = Sí / No / N/D (N/D bloquea REGISTRO). (2) Si Sí: rellenar al menos uno de **SNCZI capa/fuente**, **Interpretación SNCZI**, **Medidas SNCZI**; opcionalmente usar el botón **"Insertar plantilla de interpretación + medidas (editable)"** para rellenar texto base defendible (capa MITECO, interpretación conservadora, medidas pluviales/drenaje); (3) **Fecha consulta RN2000/ENP/ZEPA** y **Fecha consulta SNCZI** (AAAA-MM-DD) para trazabilidad ante administración; (4) **Guardar cartografía (SNCZI)**. Distancias (`red_natura_2000_distancia_m`, etc.) se pueden editar en estado si hace falta. **Cómo obtener distancias (manual 5 min):** visor oficial (IDECanarias/MITECO), capa RN2000/ENP/ZEPA, medir distancia desde parcela al límite más cercano, copiar valor y guardar captura.
+
+### Paso 3 — Regenerar + aplicar correcciones
+1. **Generar todos los capítulos** (para que lean el estado actualizado).
+2. **Aplicar correcciones de alertas al informe (automático)**.
+3. Reabrir "Ver listado de alertas". Si quedan alertas: suelen ser (a) cartografía sin distancias o (b) mapeo de clave (revisar patch log y que el generador use la clave exacta del estado).
+
+### Alertas concretas y cómo apagarlas
+- **VFU/CAT:** Corrección contextual: "CAT" en sentido **origen** (procedente de, centros CAT) → "centros autorizados". "CAT" en sentido **actividad propia** (somos CAT, opera como CAT) → eliminar y añadir frase estándar ("no opera como CAT; recepciona de centros autorizados").
+- **Gate LER (15 02 02, 20 01 35 "fuera de whitelist"):** Gate A usa ya la unión de `clasificacion_ler` + `residuos_peligrosos_propios_ler`; si están en RP propios con *, no se alerta aunque en el texto salgan sin * (Gate J los corrige). Comprobar que `residuos_peligrosos_propios_ler` está rellenado.
+- **Gate unidades (capacidad sin unidad):** Usar campos canónicos de capacidad con unidad; vaciar legacy "500".
+- **Gate coherencia (N/D con valor en estado):** Revisar patch log (qué campo se sustituyó); asegurar que el generador use la clave exacta (p. ej. `red_natura_2000_distancia_m`).
+
+## Impresión de cartografía en el Word (trazabilidad)
+El estado `cartografia_informe` no solo se guarda: se **vuelca en el documento** en el Anejo cartográfico. En la exportación a Word, se añade la sección **10.1.3 Datos de cartografía y SNCZI (trazabilidad)** con: RN2000/ENP/ZEPA (distancias + fecha de consulta + visor oficial); SNCZI (Sí/No + capa consultada + fecha + interpretación + medidas). Así administración ve fecha + fuente en el propio informe.
+
+## Exportación: Borrador vs Registro
+- **Exportar como BORRADOR:** Siempre habilitado. El Word lleva portada roja "BORRADOR – NO REGISTRAR", **pie de página "BORRADOR" (tenue) en todas las páginas** y Anexo 0 (Alertas de QA con fecha/hora) cuando hay alertas.
+- **Exportar para REGISTRO:** Solo habilitado cuando hay 0 alertas. En la portada: "Documento generado sin alertas QA (fecha/hora)". **Al final del Índice:** sello "QA: 0 alertas / Gates A–L OK (vX.X, build ID, fecha/hora)" con **APP_VERSION** y **Build ID automático** (variable de entorno BUILD_ID o hash corto git) para auditabilidad total: distinguir dos "v1.0" en fechas cercanas.
+- Whitelist LER vacía → alerta crítica; en UI se muestra **"📌 Cómo rellenar clasificacion_ler"** con instrucciones: copiar literal del Proyecto/autorización, ejemplo con asterisco (20 01 35*), y dejar claro que los **RP propios** van en lista separada (residuos_peligrosos_propios_ler) para no mezclar admitidos con generados.
+
+## Checklist rápido 2 min (cuando salga el informe 33 o siguiente)
+Sin leerlo entero, buscar en el Word:
+- **"2500" / "2.500"** → debe NO existir (usar 591/590/535,18 según proyecto).
+- **"16 08 07"** → no debe aparecer como cobre (idealmente no aparece si no está en whitelist).
+- **"20–250 kW"** → debe NO aparecer (o solo como "no aplicable/genérico").
+- **"Indeterminada"** → debe NO existir.
+- **"20 01 35*"** y **"15 02 02*"** → deben aparecer como RP propios con gestión.
+- **"591" / "590" / "535,18"** (o las del proyecto) → deben aparecer coherentes.
+- **"75 t/d"** → no debe estar si la capacidad declarada es 20 t/d.
+- **"autorización ambiental previa"** → no debe estar (usar "Informe de Impacto Ambiental" en simplificada).
+Si pasa todo lo anterior, el informe merece revisión final completa para "apto registro".
